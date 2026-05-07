@@ -3,494 +3,328 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IF LAB Logo Visualizer</title>
+    <title>IF·LAB — Logo Visualizer</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --bg: #0a0a0a;
+            --bg-grad: none;
+            --fg: #f5f5f7;
+            --fg-dim: rgba(245, 245, 247, 0.55);
+            --fg-mute: rgba(245, 245, 247, 0.35);
+            --line: rgba(245, 245, 247, 0.08);
+            --line-strong: rgba(245, 245, 247, 0.18);
+            --accent: #f5f5f7;
+            --accent-ink: #0a0a0a;
+            --particle: rgba(245, 245, 247, 0.6);
+            --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
+
+        body.light {
+            --bg: #f5f5f7;
+            --bg-grad: none;
+            --fg: #0a0a0a;
+            --fg-dim: rgba(10, 10, 10, 0.6);
+            --fg-mute: rgba(10, 10, 10, 0.4);
+            --line: rgba(10, 10, 10, 0.08);
+            --line-strong: rgba(10, 10, 10, 0.2);
+            --accent: #0a0a0a;
+            --accent-ink: #f5f5f7;
+            --particle: rgba(10, 10, 10, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { height: 100%; }
 
         body {
-            background: linear-gradient(135deg, #000000 0%, #0f0f0f 30%, #1a1a1a 70%, #0a0a0a 100%);
+            background: var(--bg);
+            background-image: var(--bg-grad);
+            color: var(--fg);
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
             overflow: hidden;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            height: 100vh;
+            transition: background-color 0.6s var(--ease), color 0.6s var(--ease);
         }
 
-        #container {
-            position: relative;
-            width: 100%;
-            height: 100vh;
+        #app {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            grid-template-rows: 1fr auto;
             perspective: 1200px;
-            perspective-origin: center center;
+        }
+
+        /* ─── Top bar ─── */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            letter-spacing: 0.02em;
+        }
+        .brand .mark {
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.18em;
+        }
+        .brand .sub {
+            font-size: 11px;
+            color: var(--fg-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+        }
+
+        .meta {
+            font-size: 11px;
+            color: var(--fg-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ─── Stage ─── */
+        #stage {
+            position: relative;
+            display: grid;
+            place-items: center;
+            min-height: 0;
         }
 
         .logo {
-            position: absolute;
-            width: 300px;
-            height: 300px;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            transition: all 0.3s ease;
-            cursor: pointer;
+            width: min(38vw, 320px);
+            aspect-ratio: 1;
+            cursor: grab;
             transform-style: preserve-3d;
+            transition: filter 0.3s var(--ease);
+            will-change: transform;
         }
+        .logo:active { cursor: grabbing; }
 
         .logo img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.4)) 
-                    drop-shadow(0 20px 40px rgba(0, 0, 0, 0.5));
-            transform-style: preserve-3d;
-        }
-
-        .logo::before {
-            content: '';
-            position: absolute;
-            top: 5px;
-            left: 5px;
-            width: 100%;
-            height: 100%;
-            background: inherit;
-            filter: blur(20px) brightness(0.3);
-            opacity: 0.6;
-            z-index: -1;
-            transform: translateZ(-10px);
-        }
-
-        .logo::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, 
-                rgba(255, 255, 255, 0.1) 0%, 
-                transparent 30%, 
-                transparent 70%, 
-                rgba(255, 255, 255, 0.05) 100%);
+            filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.6));
             pointer-events: none;
-            transform: translateZ(5px);
+            user-select: none;
+        }
+        body.light .logo img {
+            filter: drop-shadow(0 24px 32px rgba(0, 0, 0, 0.18));
         }
 
-        .logo:hover {
-            transform: translate(-50%, -50%) scale(1.1) rotateY(15deg) rotateX(10deg);
-            filter: brightness(1.3);
-        }
+        .logo:hover img { filter: brightness(1.1) drop-shadow(0 36px 48px rgba(0, 0, 0, 0.7)); }
 
-        .logo:hover img {
-            filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.6)) 
-                    drop-shadow(0 30px 60px rgba(0, 0, 0, 0.7));
-        }
-
-        .particle {
-            position: absolute;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 30%, transparent 70%);
-            border-radius: 50%;
-            pointer-events: none;
-            box-shadow: 0 0 6px rgba(255, 255, 255, 0.3);
-        }
-
-        .particle.square {
-            border-radius: 1px;
-            background: radial-gradient(circle, rgba(220, 220, 255, 0.6) 0%, rgba(180, 180, 255, 0.3) 40%, transparent 80%);
-            box-shadow: 0 0 4px rgba(180, 180, 255, 0.4);
-        }
-
-        .particle.triangle {
-            width: 0;
-            height: 0;
-            background: none;
-            border-left: 3px solid transparent;
-            border-right: 3px solid transparent;
-            border-bottom: 6px solid rgba(255, 240, 200, 0.5);
-            border-radius: 0;
-            box-shadow: 0 0 8px rgba(255, 240, 200, 0.3);
-            filter: blur(0.5px);
-        }
-
-        /* Light theme particles */
-        body.light-theme .particle {
-            background: radial-gradient(circle, rgba(255, 100, 100, 0.6) 0%, rgba(255, 100, 100, 0.3) 30%, transparent 70%);
-            box-shadow: 0 0 6px rgba(255, 100, 100, 0.4);
-        }
-
-        body.light-theme .particle.square {
-            background: radial-gradient(circle, rgba(100, 255, 100, 0.6) 0%, rgba(100, 255, 100, 0.3) 40%, transparent 80%);
-            box-shadow: 0 0 4px rgba(100, 255, 100, 0.4);
-        }
-
-        body.light-theme .particle.triangle {
-            border-bottom: 6px solid rgba(100, 100, 255, 0.6);
-            box-shadow: 0 0 8px rgba(100, 100, 255, 0.4);
-        }
-
-        .glitch-active {
-            animation: glitchDistort 0.1s infinite linear;
-        }
-
-        @keyframes glitchDistort {
-            0% { 
-                transform: translate(-50%, -50%) skew(0deg) scale(1) rotateY(0deg);
-                filter: hue-rotate(0deg) contrast(1) brightness(1);
-            }
-            10% { 
-                transform: translate(calc(-50% + 5px), -50%) skew(2deg) scale(1.05) rotateY(10deg);
-                filter: hue-rotate(90deg) contrast(1.5) brightness(1.2);
-            }
-            20% { 
-                transform: translate(calc(-50% - 3px), calc(-50% + 2px)) skew(-1deg) scale(0.98) rotateY(-5deg);
-                filter: hue-rotate(180deg) contrast(0.8) brightness(0.9);
-            }
-            30% { 
-                transform: translate(-50%, calc(-50% - 4px)) skew(3deg) scale(1.02) rotateY(15deg);
-                filter: hue-rotate(270deg) contrast(1.3) brightness(1.1);
-            }
-            40% { 
-                transform: translate(calc(-50% + 2px), -50%) skew(-2deg) scale(0.96) rotateY(-10deg);
-                filter: hue-rotate(45deg) contrast(1.8) brightness(1.3);
-            }
-            50% { 
-                transform: translate(-50%, -50%) skew(0deg) scale(1.1) rotateY(0deg);
-                filter: hue-rotate(135deg) contrast(0.5) brightness(0.7);
-            }
-            60% { 
-                transform: translate(calc(-50% - 4px), calc(-50% + 3px)) skew(4deg) scale(0.94) rotateY(20deg);
-                filter: hue-rotate(225deg) contrast(2) brightness(1.4);
-            }
-            70% { 
-                transform: translate(calc(-50% + 1px), -50%) skew(-3deg) scale(1.03) rotateY(-15deg);
-                filter: hue-rotate(315deg) contrast(1.1) brightness(0.8);
-            }
-            80% { 
-                transform: translate(-50%, calc(-50% - 2px)) skew(1deg) scale(0.99) rotateY(8deg);
-                filter: hue-rotate(60deg) contrast(1.6) brightness(1.2);
-            }
-            90% { 
-                transform: translate(calc(-50% + 3px), calc(-50% + 1px)) skew(-4deg) scale(1.01) rotateY(-12deg);
-                filter: hue-rotate(120deg) contrast(0.9) brightness(1.1);
-            }
-            100% { 
-                transform: translate(-50%, -50%) skew(0deg) scale(1) rotateY(0deg);
-                filter: hue-rotate(0deg) contrast(1) brightness(1);
-            }
-        }
-
-        #credits {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 12px;
-            font-family: 'Times New Roman', serif;
-            z-index: 100;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 10px 12px;
-            border-radius: 8px;
-            backdrop-filter: blur(10px);
-        }
-
-        #credits a {
-            color: rgba(255, 255, 255, 0.9);
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        #credits a:hover {
-            color: rgba(100, 200, 255, 1);
+        /* ─── Bottom bar ─── */
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            padding: 24px 32px;
+            gap: 24px;
+            z-index: 10;
         }
 
         .controls {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 13px;
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(20, 20, 20, 0.4);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+        }
+        body.light .controls {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn {
+            appearance: none;
+            border: 0;
+            background: transparent;
+            color: var(--fg-dim);
+            font: inherit;
+            font-size: 12px;
             font-weight: 500;
-            z-index: 100;
-            background: rgba(28, 28, 30, 0.8);
-            padding: 20px;
-            border-radius: 16px;
-            backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            min-width: 140px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .controls > div:first-child {
-            margin-bottom: 12px;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .control-button {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: rgba(255, 255, 255, 0.9);
-            padding: 10px 16px;
-            margin: 4px 0;
-            border-radius: 8px;
+            letter-spacing: 0.04em;
+            padding: 9px 16px;
+            border-radius: 999px;
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            font-size: 13px;
-            font-weight: 500;
-            width: 100%;
-            text-align: center;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+        }
+        .btn:hover { color: var(--fg); }
+        .btn[aria-pressed="true"] {
+            background: var(--accent);
+            color: var(--accent-ink);
         }
 
-        .control-button:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 255, 255, 0.2);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        .credits {
+            font-size: 11px;
+            color: var(--fg-mute);
+            text-align: right;
+            line-height: 1.6;
+            letter-spacing: 0.04em;
+        }
+        .credits a {
+            color: var(--fg-dim);
+            text-decoration: none;
+            transition: color 0.2s var(--ease);
+        }
+        .credits a:hover { color: var(--fg); }
+
+        /* ─── Particles ─── */
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            background: var(--particle);
+            pointer-events: none;
+            will-change: transform, opacity;
         }
 
-        .control-button:active {
-            transform: translateY(0px);
-            transition: all 0.1s;
+        /* ─── Glitch ─── */
+        .glitch { animation: glitch 0.18s infinite steps(2, end); }
+        @keyframes glitch {
+            0%   { transform: translate(0,0) skewX(0); filter: hue-rotate(0); }
+            25%  { transform: translate(3px,-1px) skewX(2deg); filter: hue-rotate(90deg) contrast(1.3); }
+            50%  { transform: translate(-2px,2px) skewX(-1deg); filter: hue-rotate(180deg) contrast(0.9); }
+            75%  { transform: translate(1px,-2px) skewX(1deg); filter: hue-rotate(270deg) contrast(1.4); }
+            100% { transform: translate(0,0); filter: hue-rotate(0); }
         }
 
-        .control-button.active {
-            background: rgba(0, 122, 255, 0.8);
-            border-color: rgba(0, 122, 255, 1);
-            color: white;
-            box-shadow: 0 0 20px rgba(0, 122, 255, 0.3);
+        @keyframes drift {
+            from { transform: translateY(20px); opacity: 0; }
+            10%, 90% { opacity: 1; }
+            to { transform: translateY(-120vh); opacity: 0; }
         }
 
-        .control-button.active:hover {
-            background: rgba(0, 122, 255, 0.9);
-            box-shadow: 0 0 25px rgba(0, 122, 255, 0.4);
+        @media (max-width: 640px) {
+            header, footer { padding: 16px 18px; }
+            footer { flex-direction: column; align-items: stretch; }
+            .credits { text-align: left; }
+            .controls { align-self: center; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .logo, .particle, .glitch { animation: none !important; transition: none !important; }
         }
     </style>
 </head>
 <body>
-    <div id="container">
-        <div class="logo" id="logo">
-            <img src="" alt="IF LAB Logo" id="logoImg">
-        </div>
+    <div id="app">
+        <main id="stage">
+            <div class="logo" id="logo">
+                <img id="logoImg" alt="IF LAB">
+            </div>
+        </main>
 
-        <div class="controls">
-            <div>Controls:</div>
-            <button class="control-button" id="rotateBtn">Auto Rotate</button>
-            <button class="control-button" id="themeBtn">Switch Theme</button>
-            <button class="control-button" id="glitchBtn">Glitch Mode</button>
-        </div>
-
-        <div id="credits">
-            University of Oregon IF Lab<br>
-            <a href="https://uoiflab.org" target="_blank">uoiflab.org</a>
-        </div>
+        <footer>
+            <div class="controls" role="toolbar" aria-label="Visualizer controls">
+                <button class="btn" id="rotateBtn" aria-pressed="false">Rotate</button>
+                <button class="btn" id="themeBtn" aria-pressed="false">Theme</button>
+                <button class="btn" id="glitchBtn" aria-pressed="false">Glitch</button>
+            </div>
+            <div class="credits">
+                <a href="https://uoiflab.org" target="_blank" rel="noopener">uoiflab.org</a>
+            </div>
+        </footer>
     </div>
 
     <script>
-        let autoRotate = false;
-        let isDarkTheme = true;
-        let isGlitchMode = false;
-        let particles = [];
-        let rotationX = 0;
-        let rotationY = 0;
-
+    (() => {
         const logo = document.getElementById('logo');
         const logoImg = document.getElementById('logoImg');
-        const container = document.getElementById('container');
+        const stage = document.getElementById('stage');
         const rotateBtn = document.getElementById('rotateBtn');
         const themeBtn = document.getElementById('themeBtn');
         const glitchBtn = document.getElementById('glitchBtn');
 
-        // Load your actual logo images using standard paths
-        let whiteLogoPath = 'images/white.png';
-        let blackLogoPath = 'images/black.png';
+        const ASSETS = { dark: 'images/white.png', light: 'images/black.png' };
+        const FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#111"/><text x="200" y="210" fill="#fff" text-anchor="middle" font-family="system-ui" font-size="48" font-weight="600" letter-spacing="4">IF·LAB</text></svg>'
+        );
 
-        // Function to load logos
-        function loadLogos() {
-            // Set initial logo (white for dark theme)
-            logoImg.src = whiteLogoPath;
-            logoImg.onerror = function() {
-                console.log('Could not load logo from images folder');
-                // Fallback placeholder
-                logoImg.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDQwMCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjMEYwRjBGIi8+Cjx0ZXh0IHg9IjIwMCIgeT0iMjAwIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjQ4Ij5JRiBMQUI8L3RleHQ+Cjwvc3ZnPgo=';
-            };
+        const state = { auto: false, light: false, glitch: false, rotY: 0, rotX: 0, dragging: false, lastX: 0, lastY: 0 };
+
+        logoImg.onerror = () => { logoImg.src = FALLBACK; };
+        logoImg.src = ASSETS.dark;
+
+        // ─── Animation ───
+        function frame() {
+            if (!state.glitch && !state.dragging) {
+                const t = performance.now() * 0.001;
+                const fy = Math.sin(t) * 16;
+                const fx = Math.cos(t * 0.7) * 8;
+                if (state.auto) state.rotY += 0.5;
+                const ry = state.auto ? state.rotY : Math.sin(t * 0.5) * 6;
+                const rx = state.auto ? Math.sin(t) * 12 : Math.cos(t * 0.3) * 4;
+                logo.style.transform = `translate(${fx}px, ${fy}px) rotateY(${ry}deg) rotateX(${rx}deg)`;
+            }
+            if (Math.random() < 0.04) spawnParticle();
+            requestAnimationFrame(frame);
         }
 
-        // Initialize logos
-        loadLogos();
-
-        // Floating animation
-        function floatLogo() {
-            if (isGlitchMode) return; // Skip normal animation during glitch mode
-            
-            const time = Date.now() * 0.001;
-            const floatY = Math.sin(time) * 20;
-            const floatX = Math.cos(time * 0.7) * 10;
-            const subtleRotateY = Math.sin(time * 0.5) * 5; // Subtle Y rotation
-            const subtleRotateX = Math.cos(time * 0.3) * 3; // Subtle X rotation
-            
-            if (!autoRotate) {
-                logo.style.transform = `translate(calc(-50% + ${floatX}px), calc(-50% + ${floatY}px)) rotateY(${subtleRotateY}deg) rotateX(${subtleRotateX}deg)`;
-            } else {
-                rotationY += 1;
-                logo.style.transform = `translate(calc(-50% + ${floatX}px), calc(-50% + ${floatY}px)) rotateY(${rotationY}deg) rotateX(${Math.sin(time) * 15}deg)`;
-            }
+        // ─── Particles ───
+        function spawnParticle() {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 2 + 1;
+            p.style.width = p.style.height = size + 'px';
+            p.style.left = Math.random() * window.innerWidth + 'px';
+            p.style.top = window.innerHeight + 'px';
+            p.style.opacity = Math.random() * 0.6 + 0.2;
+            const dur = Math.random() * 12 + 18;
+            p.style.animation = `drift ${dur}s linear forwards`;
+            stage.appendChild(p);
+            setTimeout(() => p.remove(), dur * 1000);
         }
 
-        // Create particles
-        function createParticle() {
-            const particle = document.createElement('div');
-            const size = Math.random() * 3 + 1; // Smaller, more dust-like
-            const type = Math.random();
-            
-            if (type < 0.7) {
-                particle.className = 'particle';
-                particle.style.width = size + 'px';
-                particle.style.height = size + 'px';
-            } else if (type < 0.9) {
-                particle.className = 'particle square';
-                particle.style.width = (size * 0.8) + 'px';
-                particle.style.height = (size * 0.8) + 'px';
-            } else {
-                particle.className = 'particle triangle';
-            }
-            
-            particle.style.left = Math.random() * window.innerWidth + 'px';
-            particle.style.top = Math.random() * window.innerHeight + 'px';
-            
-            const duration = Math.random() * 15 + 20; // Slower, more drifting motion
-            particle.style.animation = `float ${duration}s linear infinite`;
-            
-            container.appendChild(particle);
-            particles.push(particle);
-            
-            // Remove particle after animation
-            setTimeout(() => {
-                if (particle.parentNode) {
-                    particle.parentNode.removeChild(particle);
-                    particles = particles.filter(p => p !== particle);
-                }
-            }, duration * 1000);
-        }
-
-        // Manual rotation with mouse
-        let isMouseDown = false;
-        let lastMouseX = 0;
-        let lastMouseY = 0;
-
-        logo.addEventListener('mousedown', (e) => {
-            if (!autoRotate) {
-                isMouseDown = true;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-            }
+        // ─── Drag rotation ───
+        logo.addEventListener('pointerdown', (e) => {
+            if (state.auto) return;
+            state.dragging = true;
+            state.lastX = e.clientX;
+            state.lastY = e.clientY;
+            logo.setPointerCapture(e.pointerId);
         });
-
-        document.addEventListener('mousemove', (e) => {
-            if (isMouseDown && !autoRotate) {
-                const deltaX = e.clientX - lastMouseX;
-                const deltaY = e.clientY - lastMouseY;
-                
-                rotationY += deltaX * 0.5;
-                rotationX += deltaY * 0.5;
-                
-                logo.style.transform = `translate(-50%, -50%) rotateY(${rotationY}deg) rotateX(${rotationX}deg) translateZ(10px)`;
-                
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
-            }
+        logo.addEventListener('pointermove', (e) => {
+            if (!state.dragging) return;
+            state.rotY += (e.clientX - state.lastX) * 0.5;
+            state.rotX += (e.clientY - state.lastY) * 0.5;
+            state.lastX = e.clientX;
+            state.lastY = e.clientY;
+            logo.style.transform = `rotateY(${state.rotY}deg) rotateX(${state.rotX}deg)`;
         });
+        logo.addEventListener('pointerup', () => { state.dragging = false; });
 
-        document.addEventListener('mouseup', () => {
-            isMouseDown = false;
-        });
+        // ─── Controls ───
+        const toggle = (btn, key, on, off) => {
+            state[key] = !state[key];
+            btn.setAttribute('aria-pressed', state[key]);
+            btn.textContent = state[key] ? on : off;
+        };
 
-        // Control buttons
-        rotateBtn.addEventListener('click', () => {
-            autoRotate = !autoRotate;
-            rotateBtn.classList.toggle('active', autoRotate);
-            rotateBtn.textContent = autoRotate ? 'Stop Rotation' : 'Auto Rotate';
-        });
-
-        themeBtn.addEventListener('click', () => {
-            isDarkTheme = !isDarkTheme;
-            if (isDarkTheme) {
-                document.body.style.background = 'linear-gradient(135deg, #000000 0%, #0f0f0f 30%, #1a1a1a 70%, #0a0a0a 100%)';
-                document.body.classList.remove('light-theme');
-                logoImg.src = whiteLogoPath;
-                themeBtn.textContent = 'Light Theme';
-            } else {
-                document.body.style.background = 'linear-gradient(135deg, #f5f5f7 0%, #e8e8ea 50%, #d1d1d6 100%)';
-                document.body.classList.add('light-theme');
-                logoImg.src = blackLogoPath;
-                themeBtn.textContent = 'Dark Theme';
-            }
-        });
-
+        rotateBtn.addEventListener('click', () => toggle(rotateBtn, 'auto', 'Stop', 'Rotate'));
         glitchBtn.addEventListener('click', () => {
-            isGlitchMode = !isGlitchMode;
-            glitchBtn.classList.toggle('active', isGlitchMode);
-            glitchBtn.textContent = isGlitchMode ? 'Stop Glitch' : 'Glitch Mode';
-            
-            if (isGlitchMode) {
-                logo.classList.add('glitch-active');
-            } else {
-                logo.classList.remove('glitch-active');
-                // Reset logo to normal state
-                logo.style.transform = 'translate(-50%, -50%)';
-                logo.style.filter = '';
-            }
+            toggle(glitchBtn, 'glitch', 'Stop', 'Glitch');
+            logo.classList.toggle('glitch', state.glitch);
+            if (!state.glitch) logo.style.transform = '';
+        });
+        themeBtn.addEventListener('click', () => {
+            toggle(themeBtn, 'light', 'Dark', 'Theme');
+            document.body.classList.toggle('light', state.light);
+            logoImg.src = state.light ? ASSETS.light : ASSETS.dark;
         });
 
-
-
-        // CSS Animation for particles
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes float {
-                0% {
-                    transform: translateY(100vh) rotate(0deg);
-                    opacity: 0;
-                }
-                10% {
-                    opacity: 1;
-                }
-                90% {
-                    opacity: 1;
-                }
-                100% {
-                    transform: translateY(-100px) rotate(360deg);
-                    opacity: 0;
-                }
-            }
-        `;
-        document.head.appendChild(style);
-
-        // Main animation loop
-        function animate() {
-            floatLogo();
-            
-            // Create particles
-            if (Math.random() < 0.05) {
-                createParticle();
-            }
-            
-            requestAnimationFrame(animate);
-        }
-
-        // Start animation
-        animate();
-
-        // Initial particle burst
-        for (let i = 0; i < 20; i++) {
-            setTimeout(() => createParticle(), i * 100);
-        }
+        requestAnimationFrame(frame);
+    })();
     </script>
 </body>
 </html>
